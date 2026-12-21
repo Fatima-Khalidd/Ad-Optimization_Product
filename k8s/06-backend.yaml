@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: ad-optimizer
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  # Recreate avoids ReadWriteOnce conflicts on appstorage-pvc.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # backend/Dockerfile runs as non-root appuser (uid/gid 1001).
+      securityContext:
+        fsGroup: 1001
+      initContainers:
+        - name: wait-for-dependencies
+          image: DOCKERHUB_USERNAME/ad-optimizer-backend:latest
+          imagePullPolicy: Always
+          command:
+            - python
+            - -c
+            - |
+              import socket, time
+              for host, port in [("db", 5432), ("redis", 6379)]:
+                  for attempt in range(60):
+                      try:
+                          with socket.create_connection((host, port), timeout=2):
+                              print(f"{host}:{port} is reachable")
+                              break
+                      except OSError:
+                          time.sleep(2)
+                  else:
+                      raise SystemExit(f"Timed out waiting for {host}:{port}")
+        - name: migrate
+          image: DOCKERHUB_USERNAME/ad-optimizer-backend:latest
+          imagePullPolicy: Always
+          command: ["alembic", "upgrade", "head"]
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secret
+      containers:
+        - name: backend
+          image: DOCKERHUB_USERNAME/ad-optimizer-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secret
+          volumeMounts:
+            - name: appstorage
+              mountPath: /app/backend/storage
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 4
+          resources:
+            requests:
+              cpu: 150m
+              memory: 256Mi
+            limits:
+              memory: 768Mi
+      volumes:
+        - name: appstorage
+          persistentVolumeClaim:
+            claimName: appstorage-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: ad-optimizer
+  labels:
+    app: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  # Service name "backend" on port 8000 matches the rewrite baked into frontend/Dockerfile.
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

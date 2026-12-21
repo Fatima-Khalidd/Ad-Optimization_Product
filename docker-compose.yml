@@ -28,7 +28,9 @@ x-backend-env: &backend-env
 
 services:
   db:
-    image: postgres:16-alpine
+    build:
+      context: ./db
+    image: adopt-db:local
     container_name: adopt-db
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-adoptimizer}

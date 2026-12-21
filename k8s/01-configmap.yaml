@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: ad-optimizer
+data:
+  ENV: "dev"
+  POSTGRES_USER: "adoptimizer"
+  POSTGRES_DB: "adoptimizer"
+  # Subdirectory prevents initdb from failing if a PVC contains lost+found.
+  PGDATA: "/var/lib/postgresql/data/pgdata"
+  STORAGE_BACKEND: "local"
+  STORAGE_ROOT: "./storage"
+  MAX_UPLOAD_MB: "20"
+  COOKIE_SECURE: "false"
+  AUTO_APPROVE_ANALYSES: "true"
+  RATE_LIMIT_STORAGE_URI: "redis://redis:6379/0"
+  CORS_ORIGINS: "http://localhost:30080,http://127.0.0.1:30080"
+  PUBLIC_APP_URL: "http://localhost:30080"
+  BACKEND_URL: "http://backend:8000"
+  NODE_ENV: "production"
+  PORT: "3000"
+  HOSTNAME: "0.0.0.0"
+  DEMO_EMAIL: "demo@example.com"

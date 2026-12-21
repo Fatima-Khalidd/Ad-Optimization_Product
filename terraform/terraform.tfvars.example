@@ -3,8 +3,8 @@
 
 region            = "ap-south-1"
 project           = "ad-optimizer"
-owner_tag         = "fa22-xxxxx"
-decommission_after = "2026-11-01"
+owner_tag         = "FA23-BSE-049"
+decommission_after = "2026-12-30"
 
 repo_url = "https://github.com/Fatima-Khalidd/Ad-Optimization_Product.git"
 # Not "main": the Dockerfiles, docker-compose.yml and scripts/bootstrap-ec2.sh are on this
