@@ -21,8 +21,19 @@ frontend/next-env.d.ts
 .env.local
 .env.*.local
 .env.production
+.demo-password
 .sentryclirc
 .superpowers/
+
+# Build & tooling artifacts
+backend/ci.db
+terraform/.terraform/
+terraform/*.tfstate*
+terraform/plan.out
+# Local overrides: may hold a real region/branch/roll number. Keep the example committed.
+terraform/terraform.tfvars
+# Real Kubernetes secret values (keep k8s/02-secret.example.yaml committed).
+k8s/02-secret.yaml
 
 # OS / editors
 .DS_Store

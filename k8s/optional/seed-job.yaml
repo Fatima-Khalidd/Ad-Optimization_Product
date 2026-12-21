@@ -1,0 +1,31 @@
+# Optional one-shot Job to seed the demo client and sample ad-spend report.
+# Run after backend is Ready so Selenium login/dashboard tests pass against Kubernetes.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed-demo
+  namespace: ad-optimizer
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        fsGroup: 1001
+      containers:
+        - name: seed
+          image: DOCKERHUB_USERNAME/ad-optimizer-backend:latest
+          imagePullPolicy: Always
+          command: ["python", "-m", "scripts.seed_demo"]
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secret
+          volumeMounts:
+            - name: appstorage
+              mountPath: /app/backend/storage
+      volumes:
+        - name: appstorage
+          persistentVolumeClaim:
+            claimName: appstorage-pvc

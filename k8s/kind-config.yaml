@@ -1,0 +1,9 @@
+# Minimal kind cluster config used by CI/CD Stage 4 (deploy-k8s) and optional local kind runs.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP
